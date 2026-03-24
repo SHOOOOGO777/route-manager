@@ -17,7 +17,7 @@ interface CarSuggestionModalProps {
 const CAR_COLORS = [
   'bg-sky-100 border-sky-300',
   'bg-emerald-100 border-emerald-300',
-  'bg-amber-100 border-amber-300',
+  'bg-pink-100 border-pink-300',
   'bg-violet-100 border-violet-300',
   'bg-rose-100 border-rose-300',
   'bg-orange-100 border-orange-300',

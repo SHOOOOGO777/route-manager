@@ -34,7 +34,7 @@ const DAY_OPTIONS: { value: DayOfWeek; label: string }[] = [
 const CAR_COLORS = [
   { bg: 'bg-sky-50', border: 'border-sky-200', header: 'bg-sky-500', badge: 'bg-sky-100 text-sky-700' },
   { bg: 'bg-emerald-50', border: 'border-emerald-200', header: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700' },
-  { bg: 'bg-amber-50', border: 'border-amber-200', header: 'bg-amber-500', badge: 'bg-amber-100 text-amber-700' },
+  { bg: 'bg-pink-50', border: 'border-pink-200', header: 'bg-pink-500', badge: 'bg-pink-100 text-pink-700' },
   { bg: 'bg-violet-50', border: 'border-violet-200', header: 'bg-violet-500', badge: 'bg-violet-100 text-violet-700' },
   { bg: 'bg-rose-50', border: 'border-rose-200', header: 'bg-rose-500', badge: 'bg-rose-100 text-rose-700' },
   { bg: 'bg-orange-50', border: 'border-orange-200', header: 'bg-orange-500', badge: 'bg-orange-100 text-orange-700' },
