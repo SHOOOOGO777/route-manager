@@ -1,65 +1,133 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { useData } from '@/hooks/useData';
+import { Customer, DayOfWeek, AmPm } from '@/lib/types';
+import CustomerModal from '@/components/CustomerModal';
+import CarSuggestionModal from '@/components/CarSuggestionModal';
+import RouteView from '@/components/RouteView';
+import CustomerList from '@/components/CustomerList';
+
+type Tab = 'routes' | 'customers';
 
 export default function Home() {
+  const [tab, setTab] = useState<Tab>('routes');
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [showSuggestionModal, setShowSuggestionModal] = useState(false);
+  const [suggestionDay, setSuggestionDay] = useState<DayOfWeek>(1);
+  const [suggestionAmpm, setSuggestionAmpm] = useState<AmPm>('AM');
+
+  const {
+    customers,
+    initialized,
+    addCustomer,
+    editCustomer,
+    deleteCustomer,
+    getCustomersForRoute,
+    reorderRoute,
+    moveCustomerBetweenCars,
+    suggestCar,
+  } = useData();
+
+  const handleSaveCustomer = (customer: Customer) => {
+    if (editingCustomer) {
+      editCustomer(customer);
+    } else {
+      addCustomer(customer);
+    }
+    setShowCustomerModal(false);
+    setEditingCustomer(null);
+  };
+
+  const handleEdit = (customer: Customer) => {
+    setEditingCustomer(customer);
+    setShowCustomerModal(true);
+  };
+
+  const handleShowSuggestion = (day: DayOfWeek, ampm: AmPm) => {
+    setSuggestionDay(day);
+    setSuggestionAmpm(ampm);
+    setShowSuggestionModal(true);
+  };
+
+  if (!initialized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-gray-400 text-sm">読み込み中...</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <header className="bg-sky-500 text-white shadow-md sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <h1 className="text-lg font-bold">送迎ルート管理</h1>
+          </div>
+          <div className="flex items-center gap-1 bg-sky-600 rounded-full p-1">
+            <button
+              onClick={() => setTab('routes')}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                tab === 'routes' ? 'bg-white text-sky-600' : 'text-white hover:bg-sky-500'
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              ルート表示
+            </button>
+            <button
+              onClick={() => setTab('customers')}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                tab === 'customers' ? 'bg-white text-sky-600' : 'text-white hover:bg-sky-500'
+              }`}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              お客様管理
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+        {tab === 'routes' && (
+          <RouteView
+            customers={customers}
+            getCustomersForRoute={getCustomersForRoute}
+            reorderRoute={reorderRoute}
+            moveCustomerBetweenCars={moveCustomerBetweenCars}
+            onShowSuggestion={handleShowSuggestion}
+          />
+        )}
+        {tab === 'customers' && (
+          <CustomerList
+            customers={customers}
+            onAdd={() => { setEditingCustomer(null); setShowCustomerModal(true); }}
+            onEdit={handleEdit}
+            onDelete={deleteCustomer}
+          />
+        )}
       </main>
+
+      {showCustomerModal && (
+        <CustomerModal
+          customer={editingCustomer}
+          suggestedCar={undefined}
+          onSave={handleSaveCustomer}
+          onClose={() => { setShowCustomerModal(false); setEditingCustomer(null); }}
+          totalCustomers={customers.length}
+        />
+      )}
+
+      {showSuggestionModal && (
+        <CarSuggestionModal
+          day={suggestionDay}
+          ampm={suggestionAmpm}
+          carCounts={suggestCar(suggestionDay, suggestionAmpm)}
+          onClose={() => setShowSuggestionModal(false)}
+        />
+      )}
     </div>
   );
 }
