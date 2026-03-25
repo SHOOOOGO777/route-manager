@@ -63,11 +63,13 @@ export function useData() {
   const getCustomersForRoute = useCallback((day: DayOfWeek, ampm: AmPm, car: CarNumber): Customer[] => {
     const key = getRouteKey(day, ampm, car);
     const entries = routes[key] || [];
+
     const matchingCustomers = customers.filter(c =>
       c.days.includes(day) &&
       c.ampm.includes(ampm) &&
       c.carNumber === car
     );
+
     if (entries.length > 0) {
       const ordered: Customer[] = [];
       entries.forEach(entry => {
@@ -79,6 +81,7 @@ export function useData() {
       });
       return ordered;
     }
+
     return matchingCustomers.sort((a, b) => a.order - b.order);
   }, [customers, routes]);
 
@@ -96,15 +99,19 @@ export function useData() {
   ) => {
     const fromKey = getRouteKey(day, ampm, fromCar);
     const toKey = getRouteKey(day, ampm, toCar);
+
     const fromEntries = (routes[fromKey] || []).filter(e => e.customerId !== customerId);
     const toEntries = [...(routes[toKey] || [])];
     toEntries.splice(newOrder, 0, { customerId, order: newOrder });
     const reindexedTo = toEntries.map((e, i) => ({ ...e, order: i }));
+
     const updatedRoutes = {
       ...routes,
       [fromKey]: fromEntries.map((e, i) => ({ ...e, order: i })),
       [toKey]: reindexedTo,
     };
+
+    // carNumber を更新
     const updatedCustomers = customers.map(c =>
       c.id === customerId ? { ...c, carNumber: toCar } : c
     );
@@ -122,6 +129,7 @@ export function useData() {
     });
   }, [customers]);
 
+  // 時刻記録
   const saveCustomerTimeRecord = useCallback((
     date: string, ampm: AmPm, car: CarNumber, customerId: string, record: TimeRecord
   ) => {
