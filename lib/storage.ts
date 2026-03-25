@@ -1,7 +1,8 @@
-import { Customer, RouteMap, DayOfWeek, AmPm, CarNumber } from './types';
+import { Customer, RouteMap, DayOfWeek, AmPm, CarNumber, TimeRecord } from './types';
 
 const CUSTOMERS_KEY = 'route_manager_customers';
 const ROUTES_KEY = 'route_manager_routes';
+const TIME_RECORDS_KEY = 'route_manager_time_records';
 
 export function getCustomers(): Customer[] {
   if (typeof window === 'undefined') return [];
@@ -35,4 +36,42 @@ export function saveRoutes(routes: RouteMap): void {
 
 export function getRouteKey(day: DayOfWeek, ampm: AmPm, car: CarNumber): string {
   return `${day}-${ampm}-${car}`;
+}
+
+export function getDateRouteKey(date: string, ampm: AmPm, car: CarNumber): string {
+  return `date-${date}-${ampm}-${car}`;
+}
+
+export function getTimeRecord(date: string, ampm: AmPm, car: CarNumber, customerId: string): TimeRecord | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const key = `${TIME_RECORDS_KEY}-${date}-${ampm}-${car}-${customerId}`;
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTimeRecord(date: string, ampm: AmPm, car: CarNumber, customerId: string, record: TimeRecord): void {
+  if (typeof window === 'undefined') return;
+  const key = `${TIME_RECORDS_KEY}-${date}-${ampm}-${car}-${customerId}`;
+  localStorage.setItem(key, JSON.stringify(record));
+}
+
+export function getAllTimeRecordsForDay(date: string, ampm: AmPm, car: CarNumber): Record<string, TimeRecord> {
+  if (typeof window === 'undefined') return {};
+  const prefix = `${TIME_RECORDS_KEY}-${date}-${ampm}-${car}-`;
+  const result: Record<string, TimeRecord> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(prefix)) {
+      const customerId = k.slice(prefix.length);
+      try {
+        const val = localStorage.getItem(k);
+        if (val) result[customerId] = JSON.parse(val);
+      } catch { /* skip */ }
+    }
+  }
+  return result;
 }
