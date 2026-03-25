@@ -1,10 +1,34 @@
 'use client';
-
 import { Customer, DayOfWeek } from '@/lib/types';
 
 const DAY_LABELS: Record<DayOfWeek, string> = {
   0: '日', 1: '月', 2: '火', 3: '水', 4: '木', 5: '金', 6: '土',
 };
+
+function MapButton({ address }: { address: string }) {
+  if (!address) return <span className="text-gray-400">—</span>;
+  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-gray-600 truncate max-w-[160px]">{address}</span>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-0.5 text-xs text-sky-500 hover:text-sky-700 whitespace-nowrap shrink-0"
+        title="Google マップで開く"
+      >
+        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        地図
+      </a>
+    </div>
+  );
+}
 
 interface CustomerListProps {
   customers: Customer[];
@@ -42,7 +66,8 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
         <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
           <div className="text-gray-300 mb-3">
             <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
           <p className="text-gray-500">お客様が登録されていません</p>
@@ -58,6 +83,7 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
                   <th className="text-left px-4 py-3 text-gray-600 font-semibold">名前</th>
+                  <th className="text-left px-4 py-3 text-gray-600 font-semibold">住所</th>
                   <th className="text-left px-4 py-3 text-gray-600 font-semibold">エリア</th>
                   <th className="text-left px-4 py-3 text-gray-600 font-semibold">曜日</th>
                   <th className="text-left px-4 py-3 text-gray-600 font-semibold">AM/PM</th>
@@ -71,11 +97,10 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
                 {customers.map((customer, i) => (
                   <tr
                     key={customer.id}
-                    className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
-                      i % 2 === 0 ? '' : 'bg-gray-50/50'
-                    }`}
+                    className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${i % 2 === 0 ? '' : 'bg-gray-50/50'}`}
                   >
                     <td className="px-4 py-3 font-medium text-gray-800">{customer.name}</td>
+                    <td className="px-4 py-3"><MapButton address={customer.address} /></td>
                     <td className="px-4 py-3 text-gray-600">{customer.area || '—'}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1 flex-wrap">
@@ -91,35 +116,25 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
                         {customer.ampm.map(ap => (
                           <span key={ap} className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                             ap === 'AM' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'
-                          }`}>
-                            {ap}
-                          </span>
+                          }`}>{ap}</span>
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-gray-700">{customer.carNumber}号車</span>
-                    </td>
+                    <td className="px-4 py-3"><span className="font-medium text-gray-700">{customer.carNumber}号車</span></td>
                     <td className="px-4 py-3 text-gray-600">{customer.boardingTime}</td>
                     <td className="px-4 py-3 text-gray-500 max-w-[120px] truncate">{customer.note || '—'}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2 justify-end">
-                        <button
-                          onClick={() => onEdit(customer)}
-                          className="text-sky-500 hover:text-sky-700 transition-colors"
-                          title="編集"
-                        >
+                        <button onClick={() => onEdit(customer)} className="text-sky-500 hover:text-sky-700 transition-colors" title="編集">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </button>
-                        <button
-                          onClick={() => handleDelete(customer)}
-                          className="text-red-400 hover:text-red-600 transition-colors"
-                          title="削除"
-                        >
+                        <button onClick={() => handleDelete(customer)} className="text-red-400 hover:text-red-600 transition-colors" title="削除">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
                       </div>
@@ -141,6 +156,24 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
                       {customer.area && <span>{customer.area} · </span>}
                       {customer.carNumber}号車 · {customer.boardingTime}
                     </div>
+                    {customer.address && (
+                      <div className="mt-1">
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(customer.address)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-sky-500 hover:text-sky-700"
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          {customer.address}
+                        </a>
+                      </div>
+                    )}
                     <div className="flex gap-1 mt-1.5 flex-wrap">
                       {customer.days.sort((a, b) => a - b).map(d => (
                         <span key={d} className="bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded text-xs font-medium">
@@ -150,9 +183,7 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
                       {customer.ampm.map(ap => (
                         <span key={ap} className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                           ap === 'AM' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'
-                        }`}>
-                          {ap}
-                        </span>
+                        }`}>{ap}</span>
                       ))}
                     </div>
                     {customer.note && (
@@ -162,12 +193,14 @@ export default function CustomerList({ customers, onAdd, onEdit, onDelete }: Cus
                   <div className="flex gap-2 shrink-0">
                     <button onClick={() => onEdit(customer)} className="text-sky-500 hover:text-sky-700 p-1">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
                     </button>
                     <button onClick={() => handleDelete(customer)} className="text-red-400 hover:text-red-600 p-1">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
                   </div>
