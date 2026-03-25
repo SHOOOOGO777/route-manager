@@ -1,4 +1,4 @@
-import { Customer, RouteMap, DayOfWeek, AmPm
+import { Customer, RouteMap, DayOfWeek, AmPm, CarNumber, TimeRecord } from './types';
 
 const CUSTOMERS_KEY = 'route_manager_customers';
 const ROUTES_KEY = 'route_manager_routes';
@@ -11,7 +11,7 @@ export function getCustomers(): Customer[] {
     return data ? JSON.parse(data) : [];
   } catch {
     return [];
-  }AAAAA
+  }
 }
 
 export function saveCustomers(customers: Customer[]): void {
@@ -38,10 +38,13 @@ export function getRouteKey(day: DayOfWeek, ampm: AmPm, car: CarNumber): string 
   return `${day}-${ampm}-${car}`;
 }
 
+// 日付ベースのルートキー: "YYYY-MM-DD-AM-1"
 export function getDateRouteKey(date: string, ampm: AmPm, car: CarNumber): string {
   return `date-${date}-${ampm}-${car}`;
 }
 
+// 時刻記録の保存/読み込み
+// Key: "date-YYYY-MM-DD-AM-1-customerId"
 export function getTimeRecord(date: string, ampm: AmPm, car: CarNumber, customerId: string): TimeRecord | null {
   if (typeof window === 'undefined') return null;
   try {
