@@ -1,4 +1,4 @@
-import { Customer, RouteMap, DayOfWeek, AmPm, CarNumber, TimeRecord } from './types';
+import { Customer, RouteMap, DayOfWeek, AmPm
 
 const CUSTOMERS_KEY = 'route_manager_customers';
 const ROUTES_KEY = 'route_manager_routes';
@@ -11,7 +11,7 @@ export function getCustomers(): Customer[] {
     return data ? JSON.parse(data) : [];
   } catch {
     return [];
-  }
+  }AAAAA
 }
 
 export function saveCustomers(customers: Customer[]): void {
